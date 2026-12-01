@@ -36,7 +36,7 @@ android {
         applicationId = "com.gayoddities.hrttimer"
         minSdk = 24
         targetSdk = 37
-        versionCode = 13
+        versionCode = 14
         versionName = "0.81.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
