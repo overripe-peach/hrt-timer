@@ -22,6 +22,7 @@ plugins {
 android {
     namespace = "com.gayoddities.hrttimer"
     compileSdk = 37
+    compileSdkMinor = 1
 
     signingConfigs {
         create("release") {
@@ -73,7 +74,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
 
-    // Compose BOM (Covers main and androidTest source sets)
+    // Compose BOM
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -86,6 +87,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
 
     // Debug & Testing tools
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
