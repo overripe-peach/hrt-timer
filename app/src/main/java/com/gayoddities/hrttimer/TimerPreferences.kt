@@ -56,6 +56,7 @@ object TimerPreferences {
         val prefs = getPrefs(context, appWidgetId)
         val lastFinishTime = getLastFinishTime(context, appWidgetId)
         val streakWindow = getStreakWindowMS(context, appWidgetId)
+        val streakBefore = getStreakCount(context, appWidgetId)
 
         //take duration_ms and place it into current timer duration_MS.
         //This prevents settings page from updating the finish date / time
@@ -66,8 +67,6 @@ object TimerPreferences {
             putLong(KEY_START_TIME, currentTime)
         }
 
-
-        prefs.edit(commit = true) {  }
         Log.d("TimerPreferences", "Timer started at $currentTime for widget ID: $appWidgetId")
         Log.d("TimerPreferences", "Timer duration MS: $newDuration")
 
@@ -76,16 +75,31 @@ object TimerPreferences {
             //now we assess streak status
             if (lastFinishTime > 0L) {
                 val deadline = lastFinishTime + streakWindow
+                val withinWindow = currentTime <= deadline
 
-                if (currentTime <= deadline) {
+                Log.d(
+                    "TimerPreferences",
+                    "Streak check [widget=$appWidgetId]: lastFinishTime=$lastFinishTime, currentTime=$currentTime, streakWindow=$streakWindow, deadline=$deadline, withinWindow=$withinWindow, streakBefore=$streakBefore"
+                )
+
+                if (withinWindow) {
                     // Success within grace window: Increment streak
                     incrementStreakCount(context, appWidgetId)
                 } else { // Past grace window: Reset streak to 1
                     resetStreakCount(context, appWidgetId)
                 }
-            } else { //time has never been started
+            } else { //timer has never been started
+                Log.d(
+                    "TimerPreferences",
+                    "Streak check [widget=$appWidgetId]: no prior finish time (lastFinishTime=$lastFinishTime), streakBefore=$streakBefore -> resetting"
+                )
+
                 resetStreakCount(context, appWidgetId)
             }
+            Log.d(
+                "TimerPreferences",
+                "Streak after startTimer [widget=$appWidgetId]: streakCount=${getStreakCount(context, appWidgetId)}"
+            )
         }
     }
 
@@ -154,7 +168,7 @@ object TimerPreferences {
     }
 
     fun resetStreakCount(context: Context, appWidgetId: Int) {
-        getPrefs(context, appWidgetId).edit(commit = true) { putInt(KEY_STREAK_COUNT, 0) }
+        getPrefs(context, appWidgetId).edit(commit = true) { putInt(KEY_STREAK_COUNT, 1) }
     }
 
     fun getStreakWindowMS(context: Context, appWidgetId: Int): Long {
